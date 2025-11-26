@@ -1,0 +1,45 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model Agencias_de_tour.Models.Tour
+
+
+<h2>Editar Tour</h2>
+
+<form method="post">
+    <input type="hidden" asp-for="TourId" />
+
+    <div class="form-group">
+        <label>Nombre</label>
+        <input asp-for="Nombre" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>País</label>
+        <select asp-for="PaisId" asp-items="ViewBag.Paises" class="form-control"></select>
+    </div>
+
+    <div class="form-group">
+        <label>Destino</label>
+        <select asp-for="DestinoId" asp-items="ViewBag.Destinos" class="form-control"></select>
+    </div>
+
+    <div class="form-group">
+        <label>Fecha</label>
+        <input asp-for="Fecha" class="form-control" type="date" />
+    </div>
+
+    <div class="form-group">
+        <label>Hora</label>
+        <input asp-for="Hora" class="form-control" type="time" />
+    </div>
+
+    <div class="form-group">
+        <label>Precio</label>
+        <input asp-for="Precio" class="form-control" />
+    </div>
+
+    <button class="btn btn-primary">Actualizar</button>
+    <a href="/Tour" class="btn btn-secondary">Volver</a>
+</form>
+
