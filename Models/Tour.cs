@@ -1,68 +1,66 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Http; // Necesario para IFormFile
 
-
-public class Tour
+namespace Agencias_de_tour.Models
 {
-    [Key]
-    public int TourId { get; set; }
-
-
-    [Required]
-    [StringLength(200)]
-    public string Nombre { get; set; }
-
-
-    [Display(Name = "País")]
-    public int PaisId { get; set; }
-    public Pais Pais { get; set; }
-
-
-    [Display(Name = "Destino")]
-    public int DestinoId { get; set; }
-    public Destino Destino { get; set; }
-
-
-    [DataType(DataType.Date)]
-    public DateTime Fecha { get; set; }
-
-
-    [DataType(DataType.Time)]
-    public TimeSpan Hora { get; set; }
-
-
-    [Range(0, double.MaxValue)]
-    [Column(TypeName = "decimal(18,2)")]
-    public decimal Precio { get; set; }
-
-
-    // Calculados (no mapeados a DB)
-    [NotMapped]
-    public decimal ITBIS => Math.Round(Precio * 0.18m, 2);
-
-
-    [NotMapped]
-    public int DuracionDias => Destino?.DuracionDias ?? 0;
-
-
-    [NotMapped]
-    public int DuracionHoras => Destino?.DuracionHoras ?? 0;
-
-
-    [NotMapped]
-    public DateTime FechaFin
+    public class Tour
     {
-        get
-        {
-            var inicio = Fecha.Date + Hora;
-            inicio = inicio.AddDays(DuracionDias).AddHours(DuracionHoras);
-            return inicio;
-        }
+        [Key]
+        public int TourId { get; set; }
+
+        [Required(ErrorMessage = "El nombre es obligatorio")]
+        [Display(Name = "Nombre del Tour")]
+        public string Nombre { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un país válido.")]
+        [Display(Name = "País")]
+        public int PaisId { get; set; }
+        public Pais? Pais { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un destino válido.")]
+        [Display(Name = "Destino")]
+        public int DestinoId { get; set; }
+        public Destino? Destino { get; set; }
+
+        [Required(ErrorMessage = "La fecha es obligatoria")]
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha de Inicio")]
+        public DateTime Fecha { get; set; }
+
+        [Required(ErrorMessage = "La hora es obligatoria")]
+        [DataType(DataType.Time)]
+        [DisplayFormat(DataFormatString = "{0:hh\\:mm}", ApplyFormatInEditMode = true)]
+        public TimeSpan Hora { get; set; }
+
+        [Required(ErrorMessage = "El precio es obligatorio")]
+        [Column(TypeName = "decimal(18,2)")]
+        [Display(Name = "Precio Base")]
+        public decimal Precio { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        [Display(Name = "Impuesto (ITBIS)")]
+        public decimal ITBIS { get; set; }
+
+        [Display(Name = "Duración (Días)")]
+        public int DuracionDias { get; set; }
+
+        [Display(Name = "Duración (Horas)")]
+        public int DuracionHoras { get; set; }
+
+        // PROPIEDADES PARA IMAGEN DEL TOUR 
+        public string? ImagenUrl { get; set; } // Guarda la ruta relativa
+
+        [NotMapped]
+        [Display(Name = "Subir Imagen del Tour")]
+        public IFormFile? ImagenFile { get; set; }
+        
+
+        [Display(Name = "Fecha/Hora Fin")]
+        public DateTime FechaHoraFin { get; set; }
+
+        [Display(Name = "Estado Actual")]
+        public string? Estado { get; set; }
     }
-
-
-    [NotMapped]
-    public string Estado => FechaFin > DateTime.Now ? "Vigente" : "Expirado";
 }

@@ -1,4 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using Agencias_de_tour.Models;
+
 var builder = WebApplication.CreateBuilder(args);
+
+
+// Conexión a la base de datos
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

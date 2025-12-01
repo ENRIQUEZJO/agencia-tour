@@ -1,151 +1,238 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Agencias_de_tour.Models;
-using Microsoft.EntityFrameworkCore;
+﻿using Agencias_de_tour.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
-namespace AgenciaTours.Controllers
+namespace Agencias_de_tour.Controllers
 {
     public class TourController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _hostEnvironment;
 
-        public TourController(ApplicationDbContext context)
+        // constructor con inyección de IWebHostEnvironment
+        public TourController(ApplicationDbContext context, IWebHostEnvironment hostEnvironment)
         {
             _context = context;
+            _hostEnvironment = hostEnvironment;
         }
 
-        // LISTA
-        public IActionResult Index()
+        // el get de tour (Método principal para listar tours)
+        public async Task<IActionResult> Index()
         {
+            // necesitamos incluir país y destino para que se muestren los nombres en la vista
             var tours = _context.Tours
                 .Include(t => t.Pais)
-                .Include(t => t.Destino)
-                .ToList();
+                .Include(t => t.Destino);
 
-            return View(tours);
+            return View(await tours.ToListAsync());
         }
 
-        // CREATE GET
-        public IActionResult Create()
+        // función de ayuda para la subida de archivos, tambien GPT me ayudo aqui con la subida de archivo
+        private async Task<string?> ProcessUploadedFile(IFormFile file)
+        {
+            if (file != null)
+            {
+                // definir la carpeta: wwwroot/images/tours/
+                string uploadsFolder = Path.Combine(_hostEnvironment.WebRootPath, "images", "tours");
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+
+                // crear nombre de archivo único
+                string uniqueFileName = Guid.NewGuid().ToString() + "_" + file.FileName;
+                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(fileStream);
+                }
+
+                // retornar la ruta relativa para guardar en la DB
+                return "/images/tours/" + uniqueFileName;
+            }
+            return null;
+        }
+
+        private void LoadDropdowns()
         {
             ViewBag.Paises = new SelectList(_context.Paises, "PaisId", "Nombre");
             ViewBag.Destinos = new SelectList(_context.Destinos, "DestinoId", "Nombre");
+        }
 
+        // el get de detalles
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var tour = await _context.Tours
+                .Include(t => t.Pais)
+                .Include(t => t.Destino)
+                .FirstOrDefaultAsync(m => m.TourId == id);
+
+            if (tour == null) return NotFound();
+
+            return View(tour);
+        }
+
+        // el get de crear
+        public IActionResult Create()
+        {
+            LoadDropdowns();
             return View();
         }
 
-        // CREATE POST
+        // el post de crear
         [HttpPost]
-        public IActionResult Create(Tour tour)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Tour tour)
         {
+            ModelState.Remove("Pais");
+            ModelState.Remove("Destino");
+            ModelState.Remove("Estado");
+            ModelState.Remove("ImagenUrl");
+
+            // 1. procesar imagen
+            if (tour.ImagenFile != null)
+            {
+                tour.ImagenUrl = await ProcessUploadedFile(tour.ImagenFile);
+            }
+
+            // 2. logica del negocio valores por defecto, taambien GPT me ayudo con la logica del negocio
+            tour.ITBIS = tour.Precio * 0.18m;
+            tour.FechaHoraFin = tour.Fecha.AddDays(tour.DuracionDias).Add(tour.Hora);
+            tour.Estado = "Vigente";
+
             if (ModelState.IsValid)
             {
-                // Cálculos automáticos
-                tour.ITBIS = tour.Precio * 0.18;
-
-                var destino = _context.Destinos
-                    .Include(d => d.Pais)
-                    .FirstOrDefault(d => d.DestinoId == tour.DestinoId);
-
-                if (destino != null)
-                {
-                    // Duración del destino (ya guardada en la tabla Destinos)
-                    tour.DuracionDias = destino.DuracionDias;
-                    tour.DuracionHoras = destino.DuracionHoras;
-                }
-
-                // Fecha final = Fecha inicial + duración
-                tour.FechaHoraFin = tour.Fecha.AddHours(tour.Hora.Hour)
-                                              .AddMinutes(tour.Hora.Minute)
-                                              .AddDays(tour.DuracionDias)
-                                              .AddHours(tour.DuracionHoras);
-
-                // Estado del tour
-                tour.Estado = (tour.FechaHoraFin > DateTime.Now) ? "Vigente" : "No vigente";
-
                 _context.Tours.Add(tour);
-                _context.SaveChanges();
-
-                return RedirectToAction("Index");
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
 
+            LoadDropdowns();
             return View(tour);
         }
 
-        // EDIT GET
-        public IActionResult Edit(int id)
+        // el get de editar
+        public async Task<IActionResult> Edit(int? id)
         {
-            var tour = _context.Tours.Find(id);
-            if (tour == null) return NotFound();
+            if (id == null)
+            {
+                return NotFound();
+            }
 
-            ViewBag.Paises = new SelectList(_context.Paises, "PaisId", "Nombre");
-            ViewBag.Destinos = new SelectList(_context.Destinos, "DestinoId", "Nombre");
+            var tour = await _context.Tours.FindAsync(id);
+            if (tour == null)
+            {
+                return NotFound();
+            }
+
+            // cargar los dropdowns país y destino
+            LoadDropdowns();
 
             return View(tour);
         }
 
-        // EDIT POST
+        // el post de editar
         [HttpPost]
-        public IActionResult Edit(Tour tour)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Tour tour)
         {
+            if (id != tour.TourId) return NotFound();
+
+            // eliminar claves del ModelState que dan problemas relaciones, ImagenUrl
+            ModelState.Remove("Pais");
+            ModelState.Remove("Destino");
+            ModelState.Remove("ImagenUrl");
+
+            // procesar imagen si se sube un nuevo archivo
+            if (tour.ImagenFile != null)
+            {
+                // guardar la nueva imagen y obtener la URL
+                string? newUrl = await ProcessUploadedFile(tour.ImagenFile);
+                tour.ImagenUrl = newUrl;
+            }
+            // si no se subió una nueva imagen, conservamos la URL anterior
+            else
+            {
+                // esto es necesario para conservar la URL que ya existía en la DB
+                var existingTour = await _context.Tours.AsNoTracking().FirstOrDefaultAsync(t => t.TourId == id);
+                tour.ImagenUrl = existingTour?.ImagenUrl;
+            }
+
+            // aqui se recalcular ITBIS y fecha fin, pdts GPT me dio el codigo, ya que no sabia como hacerlo.
+            tour.ITBIS = tour.Precio * 0.18m;
+            tour.FechaHoraFin = tour.Fecha.AddDays(tour.DuracionDias).Add(tour.Hora);
+
             if (ModelState.IsValid)
             {
-                // Recalcular ITBIS
-                tour.ITBIS = tour.Precio * 0.18;
-
-                var destino = _context.Destinos
-                    .Include(d => d.Pais)
-                    .FirstOrDefault(d => d.DestinoId == tour.DestinoId);
-
-                if (destino != null)
+                try
                 {
-                    tour.DuracionDias = destino.DuracionDias;
-                    tour.DuracionHoras = destino.DuracionHoras;
+                    _context.Update(tour);
+                    await _context.SaveChangesAsync();
                 }
-
-                // Recalcular fecha final
-                tour.FechaHoraFin = tour.Fecha.AddHours(tour.Hora.Hour)
-                                              .AddMinutes(tour.Hora.Minute)
-                                              .AddDays(tour.DuracionDias)
-                                              .AddHours(tour.DuracionHoras);
-
-                tour.Estado = (tour.FechaHoraFin > DateTime.Now) ? "Vigente" : "No vigente";
-
-                _context.Tours.Update(tour);
-                _context.SaveChanges();
-
-                return RedirectToAction("Index");
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!_context.Tours.Any(e => e.TourId == tour.TourId))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                return RedirectToAction(nameof(Index));
             }
 
+            LoadDropdowns();
             return View(tour);
         }
 
-        // DELETE GET
-        public IActionResult Delete(int id)
+        // el get de delete
+        public async Task<IActionResult> Delete(int? id)
         {
-            var tour = _context.Tours
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            // buscamos el tour, incluyendo la información de país y destino para mostrarla
+            var tour = await _context.Tours
                 .Include(t => t.Pais)
                 .Include(t => t.Destino)
-                .FirstOrDefault(t => t.TourId == id);
+                .FirstOrDefaultAsync(m => m.TourId == id);
 
-            if (tour == null) return NotFound();
+            if (tour == null)
+            {
+                return NotFound();
+            }
 
             return View(tour);
         }
 
-        // DELETE POST
+        // el post de delete
         [HttpPost, ActionName("Delete")]
-        public IActionResult DeleteConfirmed(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var tour = _context.Tours.Find(id);
+            var tour = await _context.Tours.FindAsync(id);
+            if (tour != null)
+            {
+                _context.Tours.Remove(tour);
+                await _context.SaveChangesAsync();
+            }
 
-            if (tour == null) return NotFound();
-
-            _context.Tours.Remove(tour);
-            _context.SaveChanges();
-
-            return RedirectToAction("Index");
+            // esto te envia al listado de tours
+            return RedirectToAction(nameof(Index));
         }
+
+        
     }
 }
-

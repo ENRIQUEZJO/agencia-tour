@@ -1,8 +1,94 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<Agencias_de_tour.Models.Tour>
+
+@{
+    ViewData["Title"] = "VAMOS PARA TOUR";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container-fluid p-0">
+
+    <header class="hero-section text-white text-center d-flex align-items-center justify-content-center">
+        <div class="content-box w-75 p-4" style="z-index: 1;">
+            <h1 class="display-3 fw-bold mb-4">Descubre el Mundo con Nuestra Agencia</h1>
+            <p class="lead mb-5">¡Tours inolvidables, precios inmejorables!</p>
+
+            <form asp-controller="Tour" asp-action="Index" method="get" class="d-flex justify-content-center">
+                <button type="submit" class="btn btn-warning btn-lg">Buscar Tour</button>
+            </form>
+        </div>
+    </header>
+
+    <section class="destacados-section container my-5">
+        <h2 class="text-center mb-5 text-primary">Nuestros Tours Más Populares </h2>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mt-4">
+
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 tour-card">
+
+                            <!-- LÓGICA DE IMAGEN CORREGIDA: Usa ImagenUrl o Placeholder -->
+                            @{
+                                // 1. Define la URL de la imagen. Si está vacía, usa el placeholder.
+                                string imageUrl = string.IsNullOrEmpty(item.ImagenUrl)
+                                ? "https://via.placeholder.com/400x200/007bff/FFFFFF?text=Tour+Agencia"
+                                : item.ImagenUrl;
+
+                                // 2. Calcula el precio total base + ITBIS
+                                decimal precioTotal = item.Precio + item.ITBIS;
+                            }
+                            <!-- Muestra la imagen con la URL obtenida -->
+                            <img src="@imageUrl" class="card-img-top tour-card-img" alt="Imagen de @item.Destino?.Nombre">
+
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">@item.Destino?.Nombre</span>
+                                <h5 class="card-title text-truncate">@item.Nombre</h5>
+                                <p class="card-text text-muted small">@item.Destino?.Nombre, @item.Pais?.Nombre</p>
+
+                                <!-- Muestra el precio total -->
+                                <h4 class="text-success fw-bold">@precioTotal.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-DO"))</h4>
+
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="badge bg-info">@item.DuracionDias Días</span>
+                                    <a asp-controller="Tour" asp-action="Details" asp-route-id="@item.TourId" class="btn btn-primary btn-sm">Ver Detalles</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else 
+            {
+                <div class="col-12 text-center">
+                    <p class="text-muted fs-5 py-4 border rounded bg-white shadow-sm">
+                        <i class="bi bi-info-circle me-2"></i> No hay tours destacados disponibles en este momento.
+                    </p>
+                </div>
+            }
+
+        </div>
+    </section>
+
+    <section class="confianza-section bg-light py-5">
+        <div class="container text-center">
+            <h2 class="mb-5 text-secondary">¿Por qué viajar con nosotros?</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <h3 class="text-primary">🛡️ Pago Seguro</h3>
+                    <p class="text-muted">Garantía total en todas tus transacciones.</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="text-primary">🥇 Guías Expertos</h3>
+                    <p class="text-muted">El mejor conocimiento local para una experiencia auténtica.</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="text-primary">💵 Mejor Precio</h3>
+                    <p class="text-muted">Encuentra los tours más económicos del mercado.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
 </div>

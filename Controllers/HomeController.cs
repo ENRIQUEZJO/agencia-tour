@@ -1,24 +1,39 @@
-using System.Diagnostics;
-using Agencias_de_tour.Models;
 using Microsoft.AspNetCore.Mvc;
+using Agencias_de_tour.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Diagnostics;
 
-namespace Agencias_de_tour.Controllers
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly ApplicationDbContext _context;
+
+    public HomeController(ApplicationDbContext context)
     {
-        private readonly ILogger<HomeController> _logger;
+        _context = context;
+    }
 
-        public HomeController(ILogger<HomeController> logger)
-        {
-            _logger = logger;
-        }
+    // Método Index Modificado
+    public async Task<IActionResult> Index()
+    {
+        // 1. Cargar la lista de tours
+        var toursPopulares = _context.Tours
+            // Incluimos País y Destino para mostrar el nombre del lugar
+            .Include(t => t.Pais)
+            .Include(t => t.Destino)
+            // Filtramos o limitamos los tours si solo queremos los 'populares' (ej: los primeros 4)
+            .OrderByDescending(t => t.Fecha)
+            .Take(4); // Limitar a 4 tours para la sección "Tours Más Populares"
 
-        public IActionResult Index()
-        {
-            return View();
-        }
+        // 2. Pasamos la lista a la vista. 
+        // ¡La propiedad ImagenUrl es cargada automáticamente porque está en el modelo Tour!
+        return View(await toursPopulares.ToListAsync());
+    }
 
-        public IActionResult Privacy()
+    
+
+    public IActionResult Privacy()
         {
             return View();
         }
@@ -28,5 +43,5 @@ namespace Agencias_de_tour.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
-    }
 }
+

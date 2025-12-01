@@ -1,0 +1,83 @@
+﻿@model Agencias_de_tour.Models.Tour
+
+@{
+    ViewData["Title"] = @Model.Nombre;
+}
+
+<div class="container my-5">
+    <div class="row">
+
+        <div class="col-lg-8">
+            <h1 class="text-primary mb-4">@Model.Nombre</h1>
+
+            @{
+                string imageUrl = string.IsNullOrEmpty(Model.ImagenUrl)
+                ? "https://via.placeholder.com/800x450?text=Tour+Sin+Imagen"
+                : Model.ImagenUrl;
+            }
+            <img src="@imageUrl" class="img-fluid rounded shadow mb-4" alt="Imagen del tour">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title text-secondary">Itinerario y Logística</h4>
+                        <p class="card-text">
+                            Prepárate para esta aventura en <strong>@Model.Destino?.Nombre, @Model.Pais?.Nombre</strong>.
+                            La duración total del tour es de <strong>@Model.DuracionDias días</strong> y <strong>@Model.DuracionHoras horas</strong>.
+                        </p>
+                        <hr />
+                        <p>
+                            <strong>Nota:</strong> Esta sección es ideal para agregar una descripción detallada, información sobre equipaje y puntos de encuentro.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-3 bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">Fechas y Horarios</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Inicio:</strong> @Model.Fecha.ToString("dd MMMM, yyyy") a las @Model.Hora.ToString(@"hh\:mm")</li>
+                                <li><strong>Fin Estimado:</strong> @Model.FechaHoraFin.ToString("dd MMMM, yyyy") a las @Model.FechaHoraFin.ToString(@"hh\:mm")</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-3 bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">Desglose de Costos</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Precio Base:</strong> @Model.Precio.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-DO"))</li>
+                                <li><strong>Impuesto (ITBIS):</strong> @Model.ITBIS.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-DO"))</li>
+                                <li><strong>Total Estimado:</strong> <span class="text-success fw-bold">@((Model.Precio + Model.ITBIS).ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-DO")))</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card bg-warning text-dark shadow-lg sticky-top" style="top: 20px;">
+                <div class="card-body text-center py-4">
+                    <h2 class="mb-0">¡Reserva Ya!</h2>
+                    <h1 class="display-4 fw-bold mb-3">@((Model.Precio + Model.ITBIS).ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-DO")))</h1>
+
+                    <a href="#" class="btn btn-danger btn-lg w-100 fw-bold shadow-sm mb-3">PROCEDER A PAGAR</a>
+                    <small class="d-block">Estado: <strong>@Model.Estado</strong></small>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    ← Volver a la lista de Tours
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
