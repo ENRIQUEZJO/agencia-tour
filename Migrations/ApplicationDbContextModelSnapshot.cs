@@ -152,7 +152,8 @@ namespace Agencias_de_tour.Migrations
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<int>("PaisId")
                         .HasColumnType("int");
