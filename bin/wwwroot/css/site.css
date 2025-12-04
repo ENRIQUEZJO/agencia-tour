@@ -1,0 +1,66 @@
+.hero-section {
+    background-image: url('../images/VAMOSPARATOUR.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    height: 70vh;
+    min-height: 500px;
+    position: relative;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-section h1 {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .hero-section .form-control-lg {
+        border-radius: 50px;
+        border: none;
+        padding: 15px 25px;
+    }
+
+    .hero-section .btn-lg {
+        border-radius: 50px;
+        padding: 15px 30px;
+        font-weight: bold;
+        background-color: #ff9900;
+        border: 2px solid #ff9900;
+    }
+
+/* -------------------- TARJETAS DE TOURS -------------------- */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+.card-img-top {
+    border-bottom: 4px solid #007bff;
+}
+
+.card-title {
+    color: #007bff;
+    font-weight: 600;
+}

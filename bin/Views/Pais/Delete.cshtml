@@ -1,0 +1,13 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model AgenciaTours.Models.Pais
+
+<h2>Eliminar País</h2>
+
+<p>¿Seguro que deseas eliminar el país <strong>@Model.Nombre</strong>?</p>
+
+<form method="post">
+    <button class="btn btn-danger">Sí, eliminar</button>
+    <a class="btn btn-secondary" href="/Pais">Cancelar</a>
+</form>

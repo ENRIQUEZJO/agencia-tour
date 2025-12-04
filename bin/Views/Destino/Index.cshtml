@@ -1,0 +1,36 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model IEnumerable<AgenciaTours.Models.Destino>
+
+<h2>Destinos</h2>
+
+<p>
+    <a class="btn btn-primary" href="/Destino/Create">Agregar Destino</a>
+</p>
+
+<table class="table table-bordered">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>País</th>
+        <th>Días</th>
+        <th>Horas</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.DestinoId</td>
+            <td>@item.Nombre</td>
+            <td>@item.Pais.Nombre</td>
+            <td>@item.DuracionDias</td>
+            <td>@item.DuracionHoras</td>
+            <td>
+                <a class="btn btn-warning" href="/Destino/Edit/@item.DestinoId">Editar</a>
+                <a class="btn btn-danger" href="/Destino/Delete/@item.DestinoId">Eliminar</a>
+            </td>
+        </tr>
+    }
+</table>

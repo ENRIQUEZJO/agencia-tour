@@ -1,0 +1,118 @@
+﻿@model Agencias_de_tour.Models.Tour
+
+@{
+    ViewData["Title"] = "Crear Nuevo Tour";
+}
+
+<div class="row justify-content-center my-5">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0 rounded-lg">
+
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center my-2">Crear Nuevo Tour</h3>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Create" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Nombre" class="form-label"></label>
+                                <input asp-for="Nombre" class="form-control"/>
+                                <span asp-validation-for="Nombre" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="PaisId" class="form-label"></label>
+                                <select asp-for="PaisId" class="form-select" asp-items="ViewBag.Paises">
+                                    <option value="">Seleccione un país</option>
+                                </select>
+                                <span asp-validation-for="PaisId" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="DestinoId" class="form-label"></label>
+                                <select asp-for="DestinoId" class="form-select" asp-items="ViewBag.Destinos">
+                                    <option value="">Seleccione un destino</option>
+                                </select>
+                                <span asp-validation-for="DestinoId" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="DuracionDias" class="form-label"></label>
+                                <input asp-for="DuracionDias" type="number" class="form-control" />
+                                <span asp-validation-for="DuracionDias" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="DuracionHoras" class="form-label"></label>
+                                <input asp-for="DuracionHoras" type="number" class="form-control" />
+                                <span asp-validation-for="DuracionHoras" class="text-danger"></span>
+                            </div>
+
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Fecha" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"></span>
+                                    <input asp-for="Fecha" type="date" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Fecha" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Hora" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"></span>
+                                    <input asp-for="Hora" type="time" class="form-control" />
+                                </div>
+                                <span asp-validation-for="Hora" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Precio" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="Precio" class="form-control" placeholder="Precio sin impuestos" />
+                                </div>
+                                <span asp-validation-for="Precio" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="ImagenFile" class="form-label"></label>
+                                <input asp-for="ImagenFile" type="file" class="form-control" accept="image/*" />
+                                <span asp-validation-for="ImagenFile" class="text-danger"></span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary px-4">
+                            <i class="bi bi-arrow-left"></i> Volver al Listado
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-save"></i> Guardar Tour
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
